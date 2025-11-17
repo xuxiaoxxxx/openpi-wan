@@ -6,7 +6,6 @@ scipy==1.10.1
 mplib==0.2.1
 gymnasium==0.29.1
 trimesh==4.4.3
-open3d==0.18.0
 imageio==2.34.2
 pydantic
 zarr
@@ -21,6 +20,5 @@ wandb
 moviepy
 imageio
 termcolor
-av
 matplotlib
 ffmpeg

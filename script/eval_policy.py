@@ -18,6 +18,7 @@ from datetime import datetime
 import importlib
 import argparse
 import pdb
+from policy.openpi.deploy_policy import get_model, eval, reset_model
 
 from generate_episode_instructions import *
 
@@ -36,6 +37,7 @@ def class_decorator(task_name):
 
 
 def eval_function_decorator(policy_name, model_name):
+    import pdb; pdb.set_trace()
     try:
         policy_model = importlib.import_module(policy_name)
         return getattr(policy_model, model_name)
@@ -73,7 +75,7 @@ def main(usr_args):
     video_save_dir = None
     video_size = None
 
-    get_model = eval_function_decorator(policy_name, "get_model")
+    # get_model = eval_function_decorator(policy_name, "get_model")
 
     with open(f"./task_config/{task_config}.yml", "r", encoding="utf-8") as f:
         args = yaml.load(f.read(), Loader=yaml.FullLoader)
@@ -157,7 +159,7 @@ def main(usr_args):
 
     seed = usr_args["seed"]
 
-    st_seed = 100000 * (1 + seed)
+    st_seed = 100000 * (1 + int(seed))
     suc_nums = []
     test_num = 100
     topk = 1
@@ -206,8 +208,9 @@ def eval_policy(task_name,
     suc_test_seed_list = []
 
     policy_name = args["policy_name"]
-    eval_func = eval_function_decorator(policy_name, "eval")
-    reset_func = eval_function_decorator(policy_name, "reset_model")
+
+    # eval_func = eval_function_decorator(policy_name, "eval")
+    # reset_func = eval_function_decorator(policy_name, "reset_model")
 
     now_seed = st_seed
     task_total_reward = 0
@@ -220,6 +223,9 @@ def eval_policy(task_name,
         args["render_freq"] = 0
 
         if expert_check:
+            # TASK_ENV.setup_demo(now_ep_num=now_id, seed=now_seed, is_test=True, **args)
+            # episode_info = TASK_ENV.play_once()
+            # TASK_ENV.close_env()
             try:
                 TASK_ENV.setup_demo(now_ep_num=now_id, seed=now_seed, is_test=True, **args)
                 episode_info = TASK_ENV.play_once()
@@ -289,10 +295,10 @@ def eval_policy(task_name,
             TASK_ENV._set_eval_video_ffmpeg(ffmpeg)
 
         succ = False
-        reset_func(model)
+        reset_model(model)
         while TASK_ENV.take_action_cnt < TASK_ENV.step_lim:
             observation = TASK_ENV.get_obs()
-            eval_func(TASK_ENV, model, observation)
+            eval(TASK_ENV, model, observation)
             if TASK_ENV.eval_success:
                 succ = True
                 break
@@ -330,7 +336,7 @@ def parse_args_and_config():
     parser.add_argument("--overrides", nargs=argparse.REMAINDER)
     args = parser.parse_args()
 
-    with open(args.config, "r", encoding="utf-8") as f:
+    with open('/mnt/petrelfs/xuxiaoxu/code/base_openpi/RoboTwin/policy/openpi/deploy_policy.yml', "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
     # Parse overrides

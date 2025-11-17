@@ -28,3 +28,9 @@ envs/curobo/*
 
 /*.json*
 /*.txt
+
+pytorch3d/
+policy/openpi/checkpoints
+policy/openpi/p0_base_pytorch
+policy/openpi/results
+policy/openpi/pi0_base
